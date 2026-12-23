@@ -1,0 +1,6 @@
+{
+  "name": "Lung Screen Check",
+  "description": "Free, no-login, zero-PII multilingual lung cancer screening guide comparing USPSTF, Medicare Part B, and ACS guidelines with instant Google & Apple Maps center finder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
