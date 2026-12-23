@@ -35,12 +35,23 @@ export function CentersPage({
   const isValidZip = /^\d{5}$/.test(zip);
   const showValidationError = touched && zip.length > 0 && !isValidZip;
 
-  // Plain universal no-login map search URLs (ZERO API keys, ZERO ZIP storage)
+// Zero-API embedded map + direct search links anchored to the entered ZIP
+  const searchQuery = encodeURIComponent(
+    `low dose CT lung cancer screening ${zip}`
+  );
+
   const googleMapsUrl = isValidZip
-    ? `https://www.google.com/maps/search/?api=1&query=low+dose+CT+lung+cancer+screening+in+${zip}`
+    ? `https://www.google.com/maps/search/${searchQuery}`
     : '';
-const appleMapsUrl = isValidZip
-    ? `https://maps.apple.com/?q=CT+Scan+${zip}`
+
+  const googleEmbedUrl = isValidZip
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(
+        `imaging center ${zip}`
+      )}&t=&z=12&ie=UTF8&iwloc=&output=embed`
+    : '';
+
+  const appleMapsUrl = isValidZip
+    ? `https://maps.apple.com/?q=imaging+center&address=${zip}`
     : '';
 
   const handleZipChange = (raw: string) => {
