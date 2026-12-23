@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowLeft,
   Compass,
@@ -8,7 +7,6 @@ import {
   MapPin,
   PhoneCall,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { Translations } from '../lib/i18n';
 import { trackEvent } from '../lib/analytics';
@@ -29,23 +27,11 @@ export function CentersPage({
   onGoQuiz,
   onGoHome,
 }: CentersPageProps) {
- // Zero-API universal no-login map search URLs (opens device's own Maps app)
+  // Zero-API universal no-login map search URLs (opens device's own Maps app)
   const googleMapsUrl =
     'https://www.google.com/maps/search/?api=1&query=low+dose+CT+lung+cancer+screening+near+me';
   const appleMapsUrl =
     'https://maps.apple.com/?q=CT+Scan+Imaging';
-
-  const appleMapsUrl = isValidZip
-    ? `https://maps.apple.com/?q=imaging+center&address=${zip}`
-    : '';
-
-  const handleZipChange = (raw: string) => {
-    const digitsOnly = raw.replace(/\D/g, '').slice(0, 5);
-    setZip(digitsOnly);
-    if (digitsOnly.length > 0) {
-      setTouched(true);
-    }
-  };
 
   return (
     <section className="page-enter max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
@@ -58,7 +44,7 @@ export function CentersPage({
         <span>{t.back}</span>
       </button>
 
-      {/* Photo Header + ZIP Input Card */}
+      {/* Photo Header + One-Tap Map Search Card */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden mb-6">
         <PhotoFrame
           src={CLINIC_EXTERIOR_PHOTO}
@@ -67,111 +53,72 @@ export function CentersPage({
         />
 
         <div className="p-5 sm:p-7">
-          <p className="text-xs sm:text-sm font-bold text-[#1E3A8A] mb-1">{t.centers.stepLabel}</p>
+          <p className="text-xs sm:text-sm font-bold text-[#1E3A8A] mb-1">
+            {t.centers.stepLabel}
+          </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
             {t.centers.headline}
           </h1>
 
-          {/* Compact Privacy Line */}
-          <p className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#065F46]">
-            <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.centers.privacyBody}</span>
+          <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Tap a button below to open your device&apos;s own Maps app and find
+            low-dose CT screening centers near your current location. No typing
+            needed.
           </p>
 
-          <div className="mt-5">
-            <label
-              htmlFor="zip-code-input"
-              className="block text-base sm:text-lg font-extrabold text-slate-900 mb-2.5"
+          {/* Clear Privacy Reassurance */}
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-sm text-[#065F46]">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              <strong>Privacy note:</strong> Results are based on your current
+              location inside your own Maps app.{' '}
+              <strong>We do not collect, see, or store</strong> your location or
+              any personal information.
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('zip_search_google', 'near_me')}
+              className="w-full min-h-[72px] p-4 sm:p-5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white flex items-center justify-between gap-3 transition-colors"
             >
-              {t.centers.zipLabel}
-            </label>
-
-            <div className="relative max-w-xs">
-              <input
-                id="zip-code-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                pattern="[0-9]*"
-                maxLength={5}
-                value={zip}
-                onChange={(e) => handleZipChange(e.target.value)}
-                onBlur={() => setTouched(true)}
-                placeholder={t.centers.zipPlaceholder}
-                className="w-full min-h-[60px] pl-4 pr-12 text-3xl font-extrabold tracking-[0.2em] tabular-nums text-[#1E3A8A] placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-lg placeholder:font-semibold bg-slate-50 border-2 border-slate-300 focus:border-[#1E3A8A] focus:bg-white rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-100 transition-colors"
-              />
-              {zip.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setZip('');
-                    setTouched(false);
-                  }}
-                  aria-label="Clear ZIP code"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-900 rounded-lg cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              )}
-            </div>
-
-            {showValidationError && (
-              <p role="alert" className="mt-2.5 text-sm sm:text-base font-bold text-amber-900">
-                {t.centers.zipError}
-              </p>
-            )}
-
-            {isValidZip && (
-              <div className="mt-5 pt-5 border-t border-slate-200 space-y-3.5">
-                <p className="text-sm sm:text-base font-bold text-[#065F46] tabular-nums">
-                  {t.centers.zipReadyPrefix} {zip}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <a
-                    href={googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackEvent('zip_search_google', 'no_zip_stored')}
-                    className="w-full min-h-[72px] p-4 sm:p-5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white flex items-center justify-between gap-3 transition-colors"
-                  >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <MapPin className="w-6 h-6 shrink-0 mt-0.5 text-blue-200" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-base sm:text-lg font-extrabold leading-snug">
-                          {t.centers.googleMapsBtn}
-                        </p>
-                        <p className="mt-0.5 text-xs sm:text-sm text-blue-100">
-                          {t.centers.googleMapsSub}
-                        </p>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-5 h-5 shrink-0 text-blue-200" aria-hidden="true" />
-                  </a>
-
-                  <a
-                    href={appleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackEvent('zip_search_apple', 'no_zip_stored')}
-                    className="w-full min-h-[72px] p-4 sm:p-5 rounded-xl bg-[#065F46] hover:bg-emerald-900 text-white flex items-center justify-between gap-3 transition-colors"
-                  >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <Compass className="w-6 h-6 shrink-0 mt-0.5 text-emerald-200" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-base sm:text-lg font-extrabold leading-snug">
-                          {t.centers.appleMapsBtn}
-                        </p>
-                        <p className="mt-0.5 text-xs sm:text-sm text-emerald-100">
-                          {t.centers.appleMapsSub}
-                        </p>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-5 h-5 shrink-0 text-emerald-200" aria-hidden="true" />
-                  </a>
+              <div className="flex items-start gap-3 min-w-0">
+                <MapPin className="w-6 h-6 shrink-0 mt-0.5 text-blue-200" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-base sm:text-lg font-extrabold leading-snug">
+                    {t.centers.googleMapsBtn}
+                  </p>
+                  <p className="mt-0.5 text-xs sm:text-sm text-blue-100">
+                    {t.centers.googleMapsSub}
+                  </p>
                 </div>
               </div>
-            )}
+              <ExternalLink className="w-5 h-5 shrink-0 text-blue-200" aria-hidden="true" />
+            </a>
+
+            <a
+              href={appleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('zip_search_apple', 'near_me')}
+              className="w-full min-h-[72px] p-4 sm:p-5 rounded-xl bg-[#065F46] hover:bg-emerald-900 text-white flex items-center justify-between gap-3 transition-colors"
+            >
+              <div className="flex items-start gap-3 min-w-0">
+                <Compass className="w-6 h-6 shrink-0 mt-0.5 text-emerald-200" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-base sm:text-lg font-extrabold leading-snug">
+                    {t.centers.appleMapsBtn}
+                  </p>
+                  <p className="mt-0.5 text-xs sm:text-sm text-emerald-100">
+                    {t.centers.appleMapsSub}
+                  </p>
+                </div>
+              </div>
+              <ExternalLink className="w-5 h-5 shrink-0 text-emerald-200" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
