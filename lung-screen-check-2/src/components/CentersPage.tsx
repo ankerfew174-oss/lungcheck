@@ -40,7 +40,7 @@ export function CentersPage({
     ? `https://www.google.com/maps/search/?api=1&query=low+dose+CT+lung+cancer+screening+in+${zip}`
     : '';
   const appleMapsUrl = isValidZip
-    ? `https://maps.apple.com/?q=low+dose+CT+lung+cancer+screening+in+${zip}`
+    ? `https://maps.apple.com/?q=CT+Scan+Imaging+Center&near=${zip}`
     : '';
 
   const handleZipChange = (raw: string) => {
